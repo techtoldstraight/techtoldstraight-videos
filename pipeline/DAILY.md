@@ -1,0 +1,70 @@
+# Tech Told Straight: daily video procedure
+
+Every scheduled run follows this procedure. Haydn approves each morning in Metricool; nothing goes live without his approval.
+
+## 0. Setup (each fresh session)
+- Attach the repo `techtoldstraight/techtoldstraight-videos` (push access), clone it with depth 1, then check out the `pipeline` branch for these files.
+- `pip install cairocffi --break-system-packages` if it isn't installed. ffmpeg must also be available.
+- Fonts: Archivo Black, DM Sans and DejaVu Sans Mono. If `fc-list` doesn't show them, copy `pipeline/fonts/*` to `~/.fonts/` and run `fc-cache -f`.
+
+## 1. Pick the story (by 05:15 UK)
+- Choose one tech story from the last 24–48 hours: AI, big tech, gadgets, security, apps, or things that affect UK users.
+- Skip politics, war, crime, tragedy, health or medical stories, and anything built on shock or distress.
+- Prefer stories with a clear "what it means for you" angle and a strong first line.
+- Check every claim against at least two sources, the company's own announcement first. Never invent figures or quotes.
+- Check that the story isn't one already covered. See `pipeline/LOG.md`.
+
+## 2. Script (35–45 seconds, about 95–110 words)
+Seven beats, each a short paragraph separated by a blank line, read as whole sentences:
+1. **hook**: the most interesting line first, 1–2 short sentences
+2. **what**: what happened, who, when
+3. **how**: how it works, in plain words
+4. **detail**: the number or fact that makes it real, with its caveat
+5. **catch**: limits, price, availability, especially in the UK
+6. **take**: "My take?" plus an IT-professional angle (security, work, cost). Opinion, not fact.
+7. **cta**: "Follow for one tech story a day."
+
+UK spelling. Write numbers as words for the voice (e.g. "twenty-six"). Spell acronyms the way they should sound (e.g. "U K", "Chat G P T" are handled by the voice model; check the output).
+
+## 3. Voice
+- ElevenLabs connector: `creative_generate_speech`, model `eleven_v4`, voice **Philip**, voice_id `BB8ZSacwi9799JnYuwJx` (Haydn's chosen flagship voice). Set `generations_count` to 1.
+- Never call generate twice to retry; each call spends credits.
+- Wait about 20 seconds, then `creative_get_generations` to get `preview_url`, and download it with curl (elevenlabsusercontent.com is allowed).
+- Normalise to its own WAV first, otherwise the last line gets dropped in the mix:
+  `ffmpeg -i voice.mp3 -af "adelay=250|250,loudnorm=I=-15:TP=-1.5:LRA=9,aresample=48000" -ar 48000 voice_el.wav`
+
+## 4. Timings
+- Run `silencedetect=noise=-38dB:d=0.18` on the mp3. The pauses between paragraphs give the scene boundaries.
+- Scene cut = voice onset + 0.25 − 0.1. Caption chunks run from onset to the end of the speech, split at pauses or by character count.
+- Write `out/timings.json` in the same format the example builder reads.
+
+## 5. Build
+- Start from `pipeline/build_skydive_example.py`. Keep `chrome()` (the TODAY IN TECH · DATE pill, the progress bar and the TECH TOLD STRAIGHT watermark), the word-by-word captions, the colours, `sfx()` and the render, concat and mix steps exactly as they are.
+- Update the date in the pill. Write new scene drawings for the story (simple icons, cards, numbers, mock screens). Illustrations only: no fake photos of real people and no real logos.
+- 1080×1920, 30 fps, libx264 veryfast crf 19, one mp4 per scene, concat with `-c copy`.
+- Check 4 stills at full size before the full render.
+- Mix: `[1:a]apad[v];[2:a]volume=0.3,apad[s];[v][s]amix=inputs=2:normalize=0:duration=longest,alimiter=limit=0.95,atrim=0:<video length>[a]`, then AAC at 192k, with `-c:v copy`.
+- Check that the last line of audio is present (silencedetect on the last 4 seconds).
+
+## 6. Host
+- Commit the mp4 to the `videos` branch at `YYYY-MM/YYYY-MM-DD-slug.mp4` and push. Releases are blocked.
+- Media URL: `https://raw.githubusercontent.com/techtoldstraight/techtoldstraight-videos/videos/YYYY-MM/YYYY-MM-DD-slug.mp4`
+- Check that it returns HTTP 200.
+
+## 7. Drafts in Metricool (blogId 9013908, Europe/London)
+- `getBestTimeToPostByNetwork` for each network, for today. Pick each network's best slot today that's after 07:00. If there's no data, use TikTok 19:00, Instagram 18:00, YouTube 17:00, Facebook 13:00.
+- One `createScheduledPost` per network, all with `draft: true` and `autoPublish: true`:
+  - **tiktok**: text (caption plus 3–5 hashtags), `tiktokData.title`, `isAigc:true`, `disableDuet:true`, `disableStitch:true`
+  - **instagram**: REEL, `isAiGenerated:true`, a different caption from TikTok
+  - **youtube**: short, title of 60 characters or fewer, description, tags, `madeForKids:false`, `isAiGeneratedContent:true`, category SCIENCE_TECHNOLOGY
+  - **facebook**: REEL, caption, title
+- Captions: an accurate, strong hook; no clickbait that the video doesn't pay off; and a question to prompt comments.
+
+## 8. Report to Haydn
+Use SendUserMessage, short:
+- the story and its sources
+- the video file (SendUserFile)
+- each platform's post time
+- "Approve in Metricool → Planner"
+
+Then add a line to `pipeline/LOG.md` (date, story, slug, post times) and push the `pipeline` branch.
