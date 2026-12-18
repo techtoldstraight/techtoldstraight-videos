@@ -14,6 +14,11 @@ Every scheduled run follows this procedure. Haydn approves each morning in Metri
 - Check every claim against at least two sources, the company's own announcement first. Never invent figures or quotes.
 - Check that the story isn't one already covered. See `pipeline/LOG.md`.
 
+## 2a. Hook (scored; required)
+- Write FIVE different hook lines for the story, using the formulas in `pipeline/tools/yt/hooks.json` (formula types, not wording to copy).
+- Score them: `python3 pipeline/tools/yt/hookscore.py hooks.txt`, one hook per line. Use the highest-scoring one that is still 100% accurate to the sources. Never trade accuracy for score; no clickbait the video doesn't pay off.
+- In the report to Haydn, give the chosen hook and its verdict, plus the runner-up.
+
 ## 2. Script (35–45 seconds, about 95–110 words)
 Seven beats, each a short paragraph separated by a blank line, read as whole sentences:
 1. **hook**: the most interesting line first, 1–2 short sentences
@@ -58,6 +63,7 @@ UK spelling. Write numbers as words for the voice (e.g. "twenty-six"). Spell acr
   - **instagram**: REEL, `isAiGenerated:true`, a different caption from TikTok
   - **youtube**: short, title of 60 characters or fewer, description, tags, `madeForKids:false`, `isAiGeneratedContent:true`, category SCIENCE_TECHNOLOGY
   - **facebook**: REEL, caption, title
+- YouTube title: write 3 options and check them with `python3 pipeline/tools/yt/title.py titles.txt` (one per line). Use the best one at 60 characters or fewer that is accurate.
 - Captions: an accurate, strong hook; no clickbait that the video doesn't pay off; and a question to prompt comments.
 
 ## 8. Report to Haydn
