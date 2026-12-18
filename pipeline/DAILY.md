@@ -14,6 +14,9 @@ Every scheduled run follows this procedure. Haydn approves each morning in Metri
 - Check every claim against at least two sources, the company's own announcement first. Never invent figures or quotes.
 - Check that the story isn't one already covered. See `pipeline/LOG.md`.
 
+## 1b. Virality gate (required)
+Read `pipeline/SWIPE.md` and apply its gate: shortlist 3 candidate stories, score each one /8, and use the highest. Include the scores in the report.
+
 ## 2a. Hook (scored; required)
 - Write FIVE different hook lines for the story, using the formulas in `pipeline/tools/yt/hooks.json` (formula types, not wording to copy).
 - Score them: `python3 pipeline/tools/yt/hookscore.py hooks.txt`, one hook per line. Use the highest-scoring one that is still 100% accurate to the sources. Never trade accuracy for score; no clickbait the video doesn't pay off.
