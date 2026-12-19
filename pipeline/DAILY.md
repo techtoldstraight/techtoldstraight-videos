@@ -1,6 +1,13 @@
-# Tech Told Straight: daily video procedure
+# Daily video procedure (all channels)
 
-Every scheduled run follows this procedure. Haydn approves each morning in Metricool; nothing goes live without his approval.
+Every scheduled run, on EVERY channel (Tech Told Straight, Scams Told Straight and any channel added later), follows this procedure. Channel notes (e.g. `pipeline/scams/SCAMS.md`) only change the voice, look, beats and sources; they never remove a step. Haydn approves each morning in Metricool; nothing goes live without his approval.
+
+## Quality gates: required on every channel, every day
+A run that skips any of these is not finished. Do them in this order, before the voice call:
+1. **Virality gate** (step 1b, `pipeline/SWIPE.md`): 3 candidate stories, each scored /8. Use the highest; below 5, look again.
+2. **Hook score** (step 2a): 5 hooks through `hookscore.py`. The spoken first line of the script must be the highest-scoring accurate hook, and at least WORKABLE. Never record a WEAK hook.
+3. **Title check** (step 7): 3+ YouTube titles through `title.py`. Use the best accurate one at 60 characters or fewer.
+4. **Report**: the message to Haydn always includes the gate scores (3 stories), the chosen hook with its verdict plus the runner-up, and the chosen title's score.
 
 ## 0. Setup (each fresh session)
 - Attach the repo `techtoldstraight/techtoldstraight-videos` (push access), clone it with depth 1, then check out the `pipeline` branch for these files.
@@ -72,6 +79,7 @@ UK spelling. Write numbers as words for the voice (e.g. "twenty-six"). Spell acr
 ## 8. Report to Haydn
 Use SendUserMessage, short:
 - the story and its sources
+- the quality-gate results: 3 story scores /8, hook verdict plus the runner-up, title score
 - the video file (SendUserFile)
 - each platform's post time
 - "Approve in Metricool → Planner"

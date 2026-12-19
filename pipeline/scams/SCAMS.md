@@ -1,8 +1,10 @@
 # Scams Told Straight: channel notes
 
+These notes sit ON TOP of `pipeline/DAILY.md`. Every DAILY.md step and quality gate applies here too (virality gate with the 7-day freshness rule, hook scoring, title check and gate scores in the report). Nothing here replaces them.
+
 - **Voice (flagship):** ElevenLabs **Emma, Calm British Narrator**, voice_id `f1K8uOKtx0TAmtXBiLqx`, model `eleven_v4`. Haydn chose her on 17 Dec 2026.
 - **Look:** the same template as Tech; accent RED (0.94, 0.27, 0.27). Pill "SCAM ALERT · DATE" in red, watermark "SCAMS TOLD **STRAIGHT**" with STRAIGHT in red. Builder template: `build_nationwide_example.py`.
-- **Script beats (about 45–50s):** hook → what (who warned, when) → how it works → what they'll ask for → the tell → what to do → cta "Follow for the latest scams, told straight."
+- **Script beats (about 45–50s):** hook (the top-scoring accurate line from hookscore.py, at least WORKABLE) → what (who warned, when) → how it works → what they'll ask for → the tell → what to do → cta "Follow for the latest scams, told straight."
 - **Rules:**
   - Never show real scam phone numbers, links or QR codes; use "0XXX XXX XXXX".
   - No real brand logos; use generic mock-ups.
