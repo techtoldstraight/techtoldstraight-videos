@@ -13,14 +13,15 @@ MONO = "DejaVu Sans Mono"
 
 # scene: (name, start, end, captions[(text, speaker)])
 SCENES = [
-    ("hook", 0.0, 5.0, [("Stop typing to ChatGPT.", "haydn"), ("You can now just show it what you're looking at.", "haydn")]),
-    ("what", 5.0, 13.7, [("On Friday, OpenAI released GPT-Live-1.2,", "ai"), ("so ChatGPT voice can see your camera", "ai"), ("or your screen while you talk.", "ai")]),
-    ("how", 13.7, 19.8, [("Point it at a menu and it translates.", "ai"), ("Show it flat-pack furniture", "ai"), ("and it talks you through each step.", "ai")]),
-    ("detail", 19.8, 25.3, [("OpenAI admits it can still misread small print,", "ai"), ("or say you've finished a step you skipped.", "ai")]),
-    ("catch", 25.3, 30.6, [("Video needs a paid plan, Plus or above.", "ai"), ("Free users get a version without it.", "ai")]),
-    ("take", 30.6, 38.5, [("My take? Keep client data off screen.", "haydn"), ("Video only trains the model if you opt in,", "haydn"), ("so check your data controls.", "haydn")]),
-    ("cta", 38.5, 41.4, [("Follow for one tech story a day.", "ai")]),
+    ("hook", 0.0, 6.95, [("Stop typing to ChatGPT on your phone.", "ai"), ("Show it instead,", "ai"), ("but check one setting before you do.", "ai")]),
+    ("how", 6.95, 13.35, [("Point it at a menu and it translates.", "ai"), ("Show it flat-pack furniture", "ai"), ("and it talks you through each step.", "ai")]),
+    ("what", 13.35, 21.35, [("It's GPT-Live-1.2,", "ai"), ("out from OpenAI on Friday.", "ai"), ("It sees your camera or your screen while you talk.", "ai")]),
+    ("detail", 21.35, 27.11, [("OpenAI admits it can still misread small print,", "ai"), ("or say you've finished a step you skipped.", "ai")]),
+    ("catch", 27.11, 32.55, [("Video needs a paid plan, Plus or above.", "ai"), ("Free users get a version without it.", "ai")]),
+    ("take", 32.55, 41.83, [("My take? Keep client data off screen.", "haydn"), ("And that setting: video only trains the model if you opt in,", "haydn"), ("so check your data controls.", "haydn")]),
+    ("cta", 41.83, 44.4, [("Follow for one tech story a day.", "ai")]),
 ]
+HOOK_VARIANT = os.environ.get("HOOK_VARIANT", "A")
 import json
 CHUNK_T = {}
 if os.path.exists("out/timings.json"):
@@ -105,7 +106,7 @@ def captions(ctx, t, s0, s1, caps, si=None):
     else:
         i = min(n - 1, int((t - s0) / seg)); lt = (t - s0 - i * seg)
     txt, who = caps[i]
-    a = ease(lt / 0.18)
+    a = 1.0 if (si == 0 and i == 0) else ease(lt / 0.18)  # first caption shows on frame 0
     font(ctx, BODY, 58, True)
     lines = wrap(ctx, txt, 900)
     bh = len(lines) * 70 + 50; by = 1430
@@ -155,25 +156,30 @@ def wave_bars(ctx, cx, cy, lt, a=1, n=13, col=WHITE):
         ctx.set_source_rgba(*col, 0.9 * a); rrect(ctx, cx - n * 11 + k * 22, cy - hh / 2, 12, hh, 6); ctx.fill()
 
 def scene_hook(ctx, lt, d):
-    a = ease(lt / 0.4)
-    text_c(ctx, "Stop typing.", W / 2, 540, HEAD, 104, WHITE, a)
-    text_c(ctx, "Just show it.", W / 2, 660, HEAD, 104, YEL, ease((lt - 1.9) / 0.4))
-    pa = ease((lt - 0.3) / 0.5); py = 760 + 60 * (1 - pa)
-    phone(ctx, 330, py, 420, 600, pa)
-    # keyboard that gets crossed out
-    ka = pa * (1 - 0.65 * ease((lt - 1.4) / 0.4))
-    for r in range(3):
-        for c in range(7 - r):
-            ctx.set_source_rgba(1, 1, 1, 0.18 * ka); rrect(ctx, 362 + r * 24 + c * 50, py + 400 + r * 52, 40, 42, 8); ctx.fill()
-    xa = ease((lt - 1.4) / 0.3)
-    if xa > 0:
-        ctx.set_source_rgba(*RED, xa); ctx.set_line_width(12)
-        ctx.move_to(370, py + 395); ctx.line_to(370 + 340 * xa, py + 395 + 150 * xa); ctx.stroke()
-    # viewfinder with a live dot
-    va = ease((lt - 1.9) / 0.4)
-    viewfinder(ctx, 380, py + 100, 320, 250, va, CYAN)
-    ctx.arc(420, py + 140, 10, 0, 2 * math.pi); ctx.set_source_rgba(*RED, va * (0.5 + 0.5 * math.sin(lt * 8))); ctx.fill()
-    camera_icon(ctx, 540, py + 228, 0.8, WHITE, va * 0.85)
+    # Everything is fully drawn on frame 0: this frame is the feed preview and the cover.
+    if HOOK_VARIANT == "B":
+        lines = [("ChatGPT can", WHITE), ("now see", YEL), ("your screen.", WHITE)]
+    else:
+        lines = [("Stop typing.", WHITE), ("Show ChatGPT", YEL), ("instead.", WHITE)]
+    for i, (txt, col) in enumerate(lines):
+        text_c(ctx, txt, W / 2, 520 + i * 108, HEAD, 98, col, 1)
+    py = 840 + 8 * math.sin(lt * 2)
+    phone(ctx, 330, py, 420, 560, 1)
+    viewfinder(ctx, 380, py + 90, 320, 250, 1, CYAN)
+    ctx.arc(420, py + 130, 10, 0, 2 * math.pi); ctx.set_source_rgba(*RED, 0.5 + 0.5 * math.sin(lt * 8)); ctx.fill()
+    if HOOK_VARIANT == "B":
+        screen_icon(ctx, 540, py + 215, 0.75, WHITE, 0.9)
+        sy = py + 100 + (lt * 140) % 230
+        ctx.set_source_rgba(*CYAN, 0.35); ctx.rectangle(385, sy, 310, 4); ctx.fill()
+    else:
+        camera_icon(ctx, 540, py + 218, 0.8, WHITE, 0.9)
+        for r in range(2):
+            for c in range(7 - r):
+                ctx.set_source_rgba(1, 1, 1, 0.10); rrect(ctx, 362 + r * 24 + c * 50, py + 390 + r * 52, 40, 42, 8); ctx.fill()
+        ctx.set_source_rgba(*RED, 1); ctx.set_line_width(12)
+        ctx.move_to(370, py + 385); ctx.line_to(710, py + 490); ctx.stroke()
+    # "check one setting" chip arrives with the words
+    pill(ctx, "CHECK 1 SETTING", W / 2, py + 470 if HOOK_VARIANT == "B" else 760, YEL, size=28, alpha=ease((lt - 4.6) / 0.3) if HOOK_VARIANT == "B" else 0)
 
 def scene_what(ctx, lt, d):
     pill(ctx, "NEW FROM OPENAI  ·  18 DEC", W / 2, 470, CYAN, size=30, alpha=ease(lt / 0.3))
@@ -185,7 +191,7 @@ def scene_what(ctx, lt, d):
     ctx.move_to(-e[4] / 2, 40); ctx.text_path("GPT-LIVE-1.2"); ctx.set_source(g); ctx.fill()
     ctx.restore()
     text_c(ctx, "ChatGPT voice can now see", W / 2, 840, BODY, 56, WHITE, ease((lt - 0.8) / 0.4), bold=True)
-    ca = back((lt - 4.0) / 0.5); sa = back((lt - 6.6) / 0.5)
+    ca = back((lt - 5.3) / 0.5); sa = back((lt - 6.2) / 0.5)
     camera_icon(ctx, 340, 1060, max(0.01, ca * 1.1), CYAN, clamp(ca))
     screen_icon(ctx, 740, 1060, max(0.01, sa * 0.9), YEL, clamp(sa))
     text_c(ctx, "CAMERA", 340, 1220, MONO, 34, WHITE, clamp(ca), bold=True)
@@ -195,7 +201,7 @@ def scene_what(ctx, lt, d):
 def scene_how(ctx, lt, d):
     phone(ctx, 270, 450, 540, 860, ease(lt / 0.3))
     viewfinder(ctx, 320, 540, 440, 620, ease((lt - 0.2) / 0.3), CYAN)
-    if lt < 2.4:
+    if lt < 2.55:
         ma = ease((lt - 0.3) / 0.4)
         ctx.set_source_rgba(0.96, 0.93, 0.85, ma); rrect(ctx, 380, 610, 320, 470, 16); ctx.fill()
         text_c(ctx, "MENÚ", 540, 690, HEAD, 52, BG, ma)
@@ -207,7 +213,7 @@ def scene_how(ctx, lt, d):
             text_c(ctx, en, 540, y, BODY, 38, (0.05, 0.45, 0.75), ma * tr, bold=True)
         pill(ctx, "TRANSLATED", W / 2, 1180, YEL, size=28, alpha=tr)
     else:
-        lt2 = lt - 2.4
+        lt2 = lt - 2.55
         ba = ease(lt2 / 0.4)
         # flat-pack box
         ctx.set_source_rgba(0.80, 0.62, 0.40, ba); rrect(ctx, 400, 640, 280, 180, 10); ctx.fill()
@@ -225,7 +231,7 @@ def scene_how(ctx, lt, d):
 def scene_detail(ctx, lt, d):
     text_c(ctx, "NOT PERFECT", W / 2, 580, HEAD, 110, YEL, ease(lt / 0.3))
     text_c(ctx, "(OpenAI's own warning)", W / 2, 650, BODY, 40, MUTED, ease((lt - 0.4) / 0.4))
-    cards = [("Can misread", "small print", 0.3), ("May say you finished", "a step you skipped", 3.2)]
+    cards = [("Can misread", "small print", 0.3), ("May say you finished", "a step you skipped", 3.3)]
     for i, (a1, a2, t0) in enumerate(cards):
         a = back((lt - t0) / 0.45); al = clamp(a * 1.5)
         y = 740 + i * 270
@@ -262,7 +268,7 @@ def scene_take(ctx, lt, d):
     text_c(ctx, "MY TAKE", W / 2, 600, HEAD, 150, YEL, a)
     ctx.set_source_rgba(1, 1, 1, 0.07 * a); rrect(ctx, 120, 690, 840, 560, 36); ctx.fill()
     # part 1: client data off screen
-    p1 = ease((lt - 0.3) / 0.4) * (1 - ease((lt - 3.2) / 0.3))
+    p1 = ease((lt - 0.3) / 0.4) * (1 - ease((lt - 3.15) / 0.3))
     if p1 > 0.01:
         screen_icon(ctx, 540, 900, 1.1, WHITE, p1)
         ctx.set_source_rgba(*RED, p1); ctx.set_line_width(14)
@@ -270,7 +276,7 @@ def scene_take(ctx, lt, d):
         ctx.move_to(434, 794); ctx.line_to(646, 1006); ctx.stroke()
         text_c(ctx, "Client data off screen", W / 2, 1140, BODY, 50, WHITE, p1, bold=True)
     # part 2: data controls toggle
-    p2 = ease((lt - 3.3) / 0.4)
+    p2 = ease((lt - 3.35) / 0.4)
     if p2 > 0.01:
         text_c(ctx, "Settings  >  Data controls", W / 2, 800, MONO, 36, MUTED, p2, bold=True)
         ctx.set_source_rgba(1, 1, 1, 0.10 * p2); rrect(ctx, 170, 860, 740, 130, 26); ctx.fill()
@@ -278,8 +284,8 @@ def scene_take(ctx, lt, d):
         ctx.move_to(210, 958); ctx.show_text("video recordings")
         rrect(ctx, 730, 895, 130, 64, 32); ctx.set_source_rgba(*MUTED, 0.5 * p2); ctx.fill()
         ctx.arc(762, 927, 26, 0, 2 * math.pi); ctx.set_source_rgba(1, 1, 1, p2); ctx.fill()
-        text_c(ctx, "OFF unless you opt in", W / 2, 1080, BODY, 50, YEL, ease((lt - 4.2) / 0.4), bold=True)
-        text_c(ctx, "Worth a 10-second check", W / 2, 1150, BODY, 40, MUTED, ease((lt - 5.0) / 0.4))
+        text_c(ctx, "OFF unless you opt in", W / 2, 1080, BODY, 50, YEL, ease((lt - 6.5) / 0.4), bold=True)
+        text_c(ctx, "Worth a 10-second check", W / 2, 1150, BODY, 40, MUTED, ease((lt - 7.5) / 0.4))
 
 def scene_cta(ctx, lt, d):
     s = back(lt / 0.5)
@@ -289,6 +295,10 @@ def scene_cta(ctx, lt, d):
     ctx.restore()
     text_c(ctx, "One tech story a day.", W / 2, 900, BODY, 60, WHITE, ease((lt - 0.4) / 0.4), bold=True)
     text_c(ctx, "Explained by someone in IT.", W / 2, 975, BODY, 44, MUTED, ease((lt - 0.7) / 0.4))
+    qa = ease((lt - 1.0) / 0.4)
+    ctx.set_source_rgba(*YEL, 0.14 * qa); rrect(ctx, 130, 1070, 820, 130, 30); ctx.fill()
+    text_c(ctx, "Would you let it see your screen?", W / 2, 1125, BODY, 46, WHITE, qa, bold=True)
+    text_c(ctx, "Tell me in the comments", W / 2, 1178, BODY, 34, MUTED, qa)
 
 
 FUN = {n: globals()["scene_" + n] for n, *_ in SCENES}
@@ -299,7 +309,8 @@ def draw(ctx, t):
         if s0 <= t < s1 or (name == "cta" and t >= s0):
             lt = t - s0
             ctx.save()
-            fade = ease(lt / 0.25)
+            # first scene is fully visible on frame 0 (it is the feed preview and the cover)
+            fade = 1.0 if name == SCENES[0][0] else ease(lt / 0.25)
             ctx.push_group(); FUN[name](ctx, lt, s1 - s0); ctx.pop_group_to_source(); ctx.paint_with_alpha(fade)
             ctx.restore()
             captions(ctx, t, s0, s1, caps, [x[0] for x in SCENES].index(name))

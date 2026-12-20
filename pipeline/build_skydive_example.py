@@ -105,7 +105,7 @@ def captions(ctx, t, s0, s1, caps, si=None):
     else:
         i = min(n - 1, int((t - s0) / seg)); lt = (t - s0 - i * seg)
     txt, who = caps[i]
-    a = ease(lt / 0.18)
+    a = 1.0 if (si == 0 and i == 0) else ease(lt / 0.18)  # first caption shows on frame 0
     font(ctx, BODY, 58, True)
     lines = wrap(ctx, txt, 900)
     bh = len(lines) * 70 + 50; by = 1430
@@ -277,7 +277,8 @@ def draw(ctx, t):
         if s0 <= t < s1 or (name == "cta" and t >= s0):
             lt = t - s0
             ctx.save()
-            fade = ease(lt / 0.25)
+            # first scene is fully visible on frame 0 (it is the feed preview and the cover)
+            fade = 1.0 if name == SCENES[0][0] else ease(lt / 0.25)
             ctx.push_group(); FUN[name](ctx, lt, s1 - s0); ctx.pop_group_to_source(); ctx.paint_with_alpha(fade)
             ctx.restore()
             captions(ctx, t, s0, s1, caps, [x[0] for x in SCENES].index(name))

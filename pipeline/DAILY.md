@@ -7,7 +7,12 @@ A run that skips any of these is not finished. Do them in this order, before the
 1. **Virality gate** (step 1b, `pipeline/SWIPE.md`): 3 candidate stories, each scored /8. Use the highest; below 5, look again.
 2. **Hook score** (step 2a): 5 hooks through `hookscore.py`. The spoken first line of the script must be the highest-scoring accurate hook, and at least WORKABLE. Never record a WEAK hook.
 3. **Title check** (step 7): 3+ YouTube titles through `title.py`. Use the best accurate one at 60 characters or fewer.
-4. **Report**: the message to Haydn always includes the gate scores (3 stories), the chosen hook with its verdict plus the runner-up, and the chosen title's score.
+4. **Retention rules** (added 20 Dec 2026, after first-week data showed 56–64% of Instagram viewers swiping away in the first 3 seconds and 6–9 seconds' average watch time). They apply to every channel:
+   - **Frame 0 is the cover.** The hook scene is fully drawn on the very first frame: big hook text, the main visual, and the first caption box. No fade-in on scene 1 (the builder templates already skip it; don't add ease-ins to the hook drawing). Check this by extracting frame 0 of the final mp4 before hosting.
+   - **Payoff first.** The spoken hook must say what the story does for the viewer, and the first concrete example or "what to do" lands by about 7 seconds. Who/when/model names come after that, never in the first beat.
+   - **Two on-screen hooks.** Render two versions that differ in the hook scene's on-screen text (and so the cover): version A for TikTok and Facebook, version B for Instagram and YouTube. Both must be accurate, and the audio stays the same. Host them as `…-a.mp4` and `…-b.mp4`. Instagram never gets the same file as TikTok.
+   - **Comment prompt.** The cta scene shows one on-screen question about the story, plus "Tell me in the comments". The spoken cta is unchanged.
+5. **Report**: the message to Haydn always includes the gate scores (3 stories), the chosen hook with its verdict plus the runner-up, and the chosen title's score.
 
 ## 0. Setup (each fresh session)
 - Attach the repo `techtoldstraight/techtoldstraight-videos` (push access), clone it with depth 1, then check out the `pipeline` branch for these files.
@@ -31,9 +36,9 @@ Read `pipeline/SWIPE.md` and apply its gate: shortlist 3 candidate stories, scor
 
 ## 2. Script (35–45 seconds, about 95–110 words)
 Seven beats, each a short paragraph separated by a blank line, read as whole sentences:
-1. **hook**: the most interesting line first, 1–2 short sentences
-2. **what**: what happened, who, when
-3. **how**: how it works, in plain words
+1. **hook**: the most interesting line first, 1–2 short sentences, saying what it means for the viewer
+2. **how**: the payoff: a concrete example of what it does, or what to do (lands by about 7 seconds)
+3. **what**: what happened, who, when
 4. **detail**: the number or fact that makes it real, with its caveat
 5. **catch**: limits, price, availability, especially in the UK
 6. **take**: "My take?" plus an IT-professional angle (security, work, cost). Opinion, not fact.
@@ -57,13 +62,14 @@ UK spelling. Write numbers as words for the voice (e.g. "twenty-six"). Spell acr
 - Start from `pipeline/build_skydive_example.py`. Keep `chrome()` (the TODAY IN TECH · DATE pill, the progress bar and the TECH TOLD STRAIGHT watermark), the word-by-word captions, the colours, `sfx()` and the render, concat and mix steps exactly as they are.
 - Update the date in the pill. Write new scene drawings for the story (simple icons, cards, numbers, mock screens). Illustrations only: no fake photos of real people and no real logos.
 - 1080×1920, 30 fps, libx264 veryfast crf 19, one mp4 per scene, concat with `-c copy`.
-- Check 4 stills at full size before the full render.
+- Check 4 stills at full size before the full render, including t=0 of BOTH hook versions (A and B).
+- Render the hook scene twice (HOOK_VARIANT=A / B, see `build_gptlive.py`); every other scene is shared, then concat each version.
 - Mix: `[1:a]apad[v];[2:a]volume=0.3,apad[s];[v][s]amix=inputs=2:normalize=0:duration=longest,alimiter=limit=0.95,atrim=0:<video length>[a]`, then AAC at 192k, with `-c:v copy`.
 - Check that the last line of audio is present (silencedetect on the last 4 seconds).
 
 ## 6. Host
-- Commit the mp4 to the `videos` branch at `YYYY-MM/YYYY-MM-DD-slug.mp4` and push. Releases are blocked.
-- Media URL: `https://raw.githubusercontent.com/techtoldstraight/techtoldstraight-videos/videos/YYYY-MM/YYYY-MM-DD-slug.mp4`
+- Commit both versions to the `videos` branch at `YYYY-MM/YYYY-MM-DD-slug-a.mp4` (TikTok, Facebook) and `…-b.mp4` (Instagram, YouTube) and push. Releases are blocked.
+- Media URL: `https://raw.githubusercontent.com/techtoldstraight/techtoldstraight-videos/videos/YYYY-MM/YYYY-MM-DD-slug-a.mp4` (and `-b`). TikTok and Facebook drafts use `-a`; Instagram and YouTube use `-b`.
 - Check that it returns HTTP 200.
 
 ## 7. Drafts in Metricool (blogId 9013908, Europe/London)
